@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>スクラッチでマイクラ風ゲームを作ろう！</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green:  #4CAF50;
+  --dgreen: #2E7D32;
+  --brown:  #6D4C41;
+  --sky:    #1565C0;
+  --bg:     #0D1B2A;
+  --card:   #1A2940;
+  --border: #2A3F5F;
+  --text:   #E8EDF2;
+  --muted:  #8899AA;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  line-height: 1.7;
+}
+
+/* ===== ヘッダー ===== */
+header {
+  background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #1565C0 100%);
+  padding: 28px 32px 20px;
+  text-align: center;
+  border-bottom: 4px solid var(--green);
+}
+header h1 { font-size: 26px; color: #fff; margin-bottom: 4px; }
+header p  { font-size: 14px; color: rgba(255,255,255,0.75); }
+
+/* ===== ナビゲーション（ステップ一覧）===== */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 24px;
+  background: #0A1520;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+nav a {
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  border: 2px solid transparent;
+  color: #aaa;
+  transition: all 0.2s;
+}
+nav a:hover { color: #fff; border-color: var(--green); }
+nav a.active { background: var(--green); color: #fff; }
+nav .nav-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; margin-right: 4px; }
+
+/* ===== メインレイアウト ===== */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+
+/* ===== カード（各ステップ）===== */
+.step-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 48px;
+  overflow: hidden;
+}
+
+.step-header {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.step-num {
+  background: var(--green);
+  color: #fff;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.step-title { font-size: 20px; font-weight: bold; }
+.step-badge {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.step-body { padding: 24px; }
+
+/* ===== ゴール・できあがり ===== */
+.goal-box {
+  background: rgba(76,175,80,0.12);
+  border: 1.5px solid var(--green);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.goal-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+.goal-text h3 { color: var(--green); font-size: 14px; margin-bottom: 4px; }
+.goal-text p  { font-size: 15px; }
+
+/* ===== 手順 ===== */
+.steps h3 {
+  font-size: 14px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+.step-list { list-style: none; }
+.step-list li {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+  align-items: flex-start;
+}
+.step-list .num {
+  background: var(--sky);
+  color: #fff;
+  font-size: 13px;
+  font-weight: bold;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-list .content {}
+.step-list .content p { font-size: 15px; margin-bottom: 8px; }
+.step-list .content .note {
+  font-size: 13px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.05);
+  border-left: 3px solid var(--muted);
+  padding: 6px 10px;
+  border-radius: 0 6px 6px 0;
+  margin-top: 6px;
+}
+
+/* ===== Scratchブロック（CSS模写）===== */
+.scratch-blocks {
+  background: #1E2D3D;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 12px 0;
+  border: 1px solid #2A3F5F;
+}
+.scratch-blocks .block-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sb { /* scratch block base */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #fff;
+  margin: 3px 0;
+  position: relative;
+  white-space: nowrap;
+  flex-wrap: wrap;
+}
+/* ブロックの左の切り込み */
+.sb::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 70%;
+  border-radius: 0 4px 4px 0;
+}
+
+/* ブロックの積み重ねライン */
+.block-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.block-indent {
+  margin-left: 20px;
+  border-left: 3px solid rgba(255,255,255,0.2);
+  padding-left: 10px;
+}
+.block-gap { height: 8px; }
+
+/* カテゴリ色 */
+.sb-event   { background: #FFAB19; }
+.sb-control { background: #FFAB19; border-radius: 4px 4px 8px 8px; }
+.sb-control.hat { border-radius: 20px 20px 4px 4px; }
+.sb-motion  { background: #4C97FF; }
+.sb-looks   { background: #9966FF; }
+.sb-sense   { background: #5CB1D6; border-radius: 20px; }
+.sb-operator{ background: #59C059; border-radius: 20px; }
+.sb-var     { background: #FF8C1A; border-radius: 20px; }
+.sb-var.set { background: #FF8C1A; border-radius: 4px; }
+
+.sb input-val {
+  background: rgba(255,255,255,0.25);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-size: 12px;
+}
+.ival {
+  background: rgba(255,255,255,0.25);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-size: 12px;
+  display: inline-block;
+}
+.ioval {
+  background: rgba(255,255,255,0.25);
+  border-radius: 20px;
+  padding: 1px 8px;
+  font-size: 12px;
+  display: inline-block;
+}
+
+/* ===== ポイントボックス ===== */
+.point-box {
+  background: rgba(255,171,25,0.1);
+  border: 1.5px solid #FFAB19;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 20px 0;
+}
+.point-box h4 { color: #FFAB19; font-size: 13px; margin-bottom: 6px; }
+.point-box p  { font-size: 14px; }
+
+/* ===== チャレンジ ===== */
+.challenge {
+  background: rgba(156,39,176,0.12);
+  border: 1.5px solid #AB47BC;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-top: 24px;
+}
+.challenge h4 { color: #CE93D8; font-size: 13px; margin-bottom: 6px; }
+.challenge ul { padding-left: 18px; font-size: 14px; }
+.challenge li { margin-bottom: 4px; }
+
+/* ===== 区切り ===== */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+/* ===== カラム ===== */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+
+/* ===== スクリーン説明図 ===== */
+.scratch-ui {
+  background: #1E2D3D;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.scratch-ui .ui-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.ui-grid {
+  display: grid;
+  grid-template-columns: 160px 1fr 120px;
+  grid-template-rows: auto auto;
+  gap: 4px;
+  height: 180px;
+}
+.ui-area {
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  font-size: 12px;
+  font-weight: bold;
+}
+.ui-blocks  { background: #264653; grid-row: 1/3; }
+.ui-stage   { background: #1A3A5C; }
+.ui-sprites { background: #2D1B69; }
+.ui-script  { background: #1D3557; grid-row: 1/3; }
+.ui-label-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  margin-bottom: 6px;
+  color: #fff;
+}
+.tag-blue   { background: #1565C0; }
+.tag-green  { background: #2E7D32; }
+.tag-purple { background: #4A148C; }
+.tag-orange { background: #E65100; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⛏️ スクラッチでマイクラ風ゲームを作ろう！</h1>
+  <p>小学4年生むけ ・ 全7ステップ ・ 週1回 30分じゅぎょう</p>
+</header>
+
+<nav>
+  <span class="nav-label">ステップ：</span>
+  <a href="#step0" class="active">0. はじめに</a>
+  <a href="#step1">1. がめんを知ろう</a>
+  <a href="#step2">2. 動かそう</a>
+  <a href="#step3">3. ジャンプ</a>
+  <a href="#step4">4. 地面</a>
+  <a href="#step5">5. ブロックをこわす</a>
+  <a href="#step6">6. スコア</a>
+  <a href="#step7">7. かんせい！</a>
+</nav>
+
+<main>
+
+<!-- ===== はじめに ===== -->
+<section class="step-card" id="step0">
+  <div class="step-header">
+    <span class="step-num">はじめに</span>
+    <span class="step-title">作るゲームを知ろう</span>
+    <span class="step-badge">0回目</span>
+  </div>
+  <div class="step-body">
+
+    <div class="goal-box">
+      <span class="goal-icon">🗺️</span>
+      <div class="goal-text">
+        <h3>このカリキュラムのゴール</h3>
+        <p>
+          矢印キーで動いて、ジャンプして、ブロックを壊す
+          <strong>マイクラ風ゲーム</strong>を全部自分で作ること！<br>
+          一気に作るのではなく、<strong>毎週1つずつ</strong>あたらしいはたらきをついかしていくよ。
+        </p>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:12px; color: var(--green);">ぜんたいのロードマップ</h3>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
+      <div style="display:flex;gap:10px;align-items:center;background:rgba(76,175,80,0.1);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+        <span style="font-size:20px">1️⃣</span>
+        <div>
+          <strong>スクラッチの画面を知ろう</strong><br>
+          <span style="font-size:13px;color:var(--muted)">スクラッチとは？どこに何がある？</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;background:rgba(76,150,255,0.1);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+        <span style="font-size:20px">2️⃣</span>
+        <div>
+          <strong>キャラクターを左右に動かそう</strong><br>
+          <span style="font-size:13px;color:var(--muted)">矢印キーで歩けるようにする</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;background:rgba(76,150,255,0.1);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+        <span style="font-size:20px">3️⃣</span>
+        <div>
+          <strong>ジャンプしよう</strong><br>
+          <span style="font-size:13px;color:var(--muted)">スペースキーでジャンプ、重力で落ちる</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;background:rgba(255,171,25,0.1);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+        <span style="font-size:20px">4️⃣</span>
+        <div>
+          <strong>地面を作ろう</strong><br>
+          <span style="font-size:13px;color:var(--muted)">はいけいにブロックをかいて、じめんで止まるようにする</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;background:rgba(255,171,25,0.1);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+        <span style="font-size:20px">5️⃣</span>
+        <div>
+          <strong>ブロックを壊そう</strong><br>
+          <span style="font-size:13px;color:var(--muted)">クリックしたブロックが消える！</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;background:rgba(156,39,176,0.1);padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
+        <span style="font-size:20px">6️⃣</span>
+        <div>
+          <strong>スコアを表示しよう</strong><br>
+          <span style="font-size:13px;color:var(--muted)">壊したブロックの数を数える</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;background:rgba(76,175,80,0.15);padding:10px 14px;border-radius:8px;border:1px solid var(--green)">
+        <span style="font-size:20px">7️⃣</span>
+        <div>
+          <strong style="color:var(--green)">ゲームをかんせいさせよう！</strong><br>
+          <span style="font-size:13px;color:var(--muted)">タイトルがめんを作って、友達に遊ばせる</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="point-box">
+      <h4>⏱️ 1回のじゅぎょうのながれ</h4>
+      <p>
+        <strong style="color:#FFAB19">5分</strong> タイピングれんしゅう →
+        <strong style="color:#4C97FF">3分</strong> 前回のおさらい →
+        <strong style="color:#4CAF50">17分</strong> スクラッチで作る →
+        <strong style="color:#CE93D8">5分</strong> うごかしてたしかめよう
+      </p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== ステップ1 ===== -->
+<section class="step-card" id="step1">
+  <div class="step-header">
+    <span class="step-num">ステップ 1</span>
+    <span class="step-title">スクラッチのがめんを知ろう</span>
+    <span class="step-badge">1回目</span>
+  </div>
+  <div class="step-body">
+
+    <div class="goal-box">
+      <span class="goal-icon">🎯</span>
+      <div class="goal-text">
+        <h3>今日のゴール</h3>
+        <p>スクラッチのがめんがどうなっているかを知って、ネコをちょっとうごかしてみよう！</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <h3>てじゅん</h3>
+      <ol class="step-list">
+
+        <li>
+          <span class="num">1</span>
+          <div class="content">
+            <p>ブラウザで <strong>scratch.mit.edu</strong> を開く</p>
+            <p class="note">まだアカウントがなければ「Scratchに参加しよう」で作れるよ</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">2</span>
+          <div class="content">
+            <p>「作る」ボタンをクリックして、新しいプロジェクトを開く</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">3</span>
+          <div class="content">
+            <p>がめんの４つのエリアをたしかめよう</p>
+            <div class="scratch-ui">
+              <div class="ui-label">スクラッチのがめん</div>
+              <div style="display:grid;grid-template-columns:140px 1fr 110px;grid-template-rows:130px 60px;gap:4px;">
+                <div class="ui-area ui-blocks" style="grid-row:1/3">
+                  <span class="ui-label-tag tag-blue">① ブロックパレット</span>
+                  <span style="font-size:11px;color:#aaa">ブロックがたくさん並んでいる場所。ここから選んで使う</span>
+                </div>
+                <div class="ui-area ui-script">
+                  <span class="ui-label-tag tag-orange">② スクリプトエリア</span>
+                  <span style="font-size:11px;color:#aaa">ブロックをドラッグして並べる場所。これがプログラム！</span>
+                </div>
+                <div class="ui-area ui-stage">
+                  <span class="ui-label-tag tag-green">③ ステージ</span>
+                  <span style="font-size:11px;color:#aaa">ゲームが動く画面</span>
+                </div>
+                <div class="ui-area ui-sprites">
+                  <span class="ui-label-tag tag-purple">④ スプライト</span>
+                  <span style="font-size:11px;color:#aaa">キャラや物の一覧</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">4</span>
+          <div class="content">
+            <p>ためしに「動き」カテゴリから <strong style="color:#4C97FF">「10歩動かす」</strong> ブロックをドラッグして、スクリプトエリアにおいてみよう</p>
+            <div class="scratch-blocks">
+              <div class="sb sb-motion">
+                <span>10</span><span>歩動かす</span>
+              </div>
+            </div>
+            <p class="note">このブロックをダブルクリックするとネコが動くよ！</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">5</span>
+          <div class="content">
+            <p>「ファイル → コンピューターに保存する」でプロジェクトを保存しよう</p>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+
+    <div class="challenge">
+      <h4>🌟 できたらチャレンジ！</h4>
+      <ul>
+        <li>「10歩動かす」の数字を変えたら何が起きる？試してみよう</li>
+        <li>「〇〇と言う」ブロックを使って、ネコにしゃべらせよう</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== ステップ2 ===== -->
+<section class="step-card" id="step2">
+  <div class="step-header">
+    <span class="step-num">ステップ 2</span>
+    <span class="step-title">キャラクターを左右に動かそう</span>
+    <span class="step-badge">2〜3回目</span>
+  </div>
+  <div class="step-body">
+
+    <div class="goal-box">
+      <span class="goal-icon">🎯</span>
+      <div class="goal-text">
+        <h3>今日のゴール</h3>
+        <p>矢印キーの <strong>←</strong> と <strong>→</strong> を押すと、キャラが左右に動くようにしよう！</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <h3>てじゅん</h3>
+      <ol class="step-list">
+
+        <li>
+          <span class="num">1</span>
+          <div class="content">
+            <p>まずネコの代わりに<strong>自分のキャラ</strong>を用意する。スプライトの「ゴミ箱」アイコンでネコを消して、好きなスプライトを選ぼう（なければネコのままでもOK）</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">2</span>
+          <div class="content">
+            <p>「イベント」カテゴリから <strong style="color:#FFAB19">「🏁 旗が押されたとき」</strong> を置く</p>
+            <p>「制御」から <strong style="color:#FFAB19">「ずっと」</strong> ブロックをその下につなげる</p>
+            <div class="scratch-blocks">
+              <div class="block-label">スクリプトエリアに作るプログラム</div>
+              <div class="block-stack">
+                <div class="sb sb-event" style="border-radius:20px 20px 4px 4px">🏁 旗が押されたとき</div>
+                <div class="sb sb-control" style="border-radius:4px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;">
+                  <span>ずっと</span>
+                  <div class="block-indent" style="display:flex;flex-direction:column;gap:4px;width:100%">
+                    <!-- 右移動 -->
+                    <div class="sb sb-control" style="border-radius:4px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;">
+                      <span>もし <span class="ioval"><span class="sb sb-sense" style="padding:2px 8px;font-size:11px">右矢印▼キーが押された</span></span> なら</span>
+                      <div class="block-indent">
+                        <div class="sb sb-motion">x座標を <span class="ival">5</span> ずつ変える</div>
+                      </div>
+                    </div>
+                    <!-- 左移動 -->
+                    <div class="sb sb-control" style="border-radius:4px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;">
+                      <span>もし <span class="ioval"><span class="sb sb-sense" style="padding:2px 8px;font-size:11px">左矢印▼キーが押された</span></span> なら</span>
+                      <div class="block-indent">
+                        <div class="sb sb-motion">x座標を <span class="ival">-5</span> ずつ変える</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">3</span>
+          <div class="content">
+            <p>🚩 緑の旗をクリックして動かしてみよう！</p>
+            <p class="note">右キーで右に、左キーで左に動けばOK！</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">4</span>
+          <div class="content">
+            <p>キャラがうごくむきもかえよう。「もし右キーがおされたなら」のブロックの中につける：</p>
+            <div class="scratch-blocks">
+              <div class="block-stack">
+                <div class="sb sb-motion">向きを <span class="ival">90</span> 度にする</div>
+                <div style="font-size:12px;color:var(--muted);margin:4px 8px">↑ 右向き（90度＝右）</div>
+                <div class="block-gap"></div>
+                <div class="sb sb-motion">向きを <span class="ival">-90</span> 度にする</div>
+                <div style="font-size:12px;color:var(--muted);margin:4px 8px">↑ 左向き（−90度＝左）</div>
+              </div>
+            </div>
+            <p class="note">スプライトの「かいてんのしかた」を「左右のみ」にすると、ひっくり返らずにきれいにはんてんするよ</p>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+
+    <div class="point-box">
+      <h4>💡 「ずっと」ブロックって何？</h4>
+      <p>
+        ゲームは1びょうに30回、がめんがきりかわっている。「ずっと」の中に書いたことが<strong>ぐるぐるとくりかえし</strong>うごくから、キーをおしている間ずっと動き続けるんだ。
+      </p>
+    </div>
+
+    <div class="challenge">
+      <h4>🌟 できたらチャレンジ！</h4>
+      <ul>
+        <li><span class="ival" style="background:#4C97FF;color:#fff;padding:2px 8px;border-radius:10px">5</span> の数字を大きくすると速くなる。すきなスピードにしよう</li>
+        <li>キャラが端まで行ったらはんたいがわから出てくるようにできる？（ヒント：「端に着いたら、はね返る」ブロックを使わずに…）</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== ステップ3 ===== -->
+<section class="step-card" id="step3">
+  <div class="step-header">
+    <span class="step-num">ステップ 3</span>
+    <span class="step-title">ジャンプしよう！</span>
+    <span class="step-badge">4〜5回目</span>
+  </div>
+  <div class="step-body">
+
+    <div class="goal-box">
+      <span class="goal-icon">🎯</span>
+      <div class="goal-text">
+        <h3>今日のゴール</h3>
+        <p>スペースキーを押すとジャンプして、ふわっと上がってから重力で落ちてくるようにしよう！</p>
+      </div>
+    </div>
+
+    <div class="point-box">
+      <h4>💡 ジャンプを「へんすう」でつくるかんがえかた</h4>
+      <p>
+        「<strong>たてのスピード</strong>」というへんすうを作る。<br>
+        ・ジャンプしたとき → たてのスピードを大きな数にする（上に飛ぶ）<br>
+        ・毎フレーム → たてのスピードを少し減らす（重力）<br>
+        ・キャラのy座標 → たてのスピードの分だけ変える
+      </p>
+    </div>
+
+    <div class="steps">
+      <h3>てじゅん</h3>
+      <ol class="step-list">
+
+        <li>
+          <span class="num">1</span>
+          <div class="content">
+            <p>「へんすう」カテゴリで「<strong>へんすうをつくる</strong>」をクリックして、<code style="background:#333;padding:2px 6px;border-radius:4px">たてのスピード</code> というへんすうを作る</p>
+            <p class="note">へんすう＝数字をいれておく「はこ」のこと。なまえをつけてつかう。</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">2</span>
+          <div class="content">
+            <p>「旗がおされたとき」のすぐあとに、はじめに0にするブロックをつける：</p>
+            <div class="scratch-blocks">
+              <div class="block-stack">
+                <div class="sb sb-event" style="border-radius:20px 20px 4px 4px">🏁 旗が押されたとき</div>
+                <div class="sb sb-var set">たてのスピード を <span class="ival">0</span> にする</div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">3</span>
+          <div class="content">
+            <p>「ずっと」ループの中に、つぎをつける（左右にうごかすブロックの下につける）：</p>
+            <div class="scratch-blocks">
+              <div class="block-label">「ずっと」の中につけるブロック</div>
+              <div class="block-stack">
+
+                <div style="font-size:12px;color:var(--muted);margin:4px 0">① じゅうりょく：毎フレームたてのスピードをへらす</div>
+                <div class="sb sb-var set">たてのスピード を <span class="ival">-1</span> ずつ変える</div>
+
+                <div class="block-gap"></div>
+                <div style="font-size:12px;color:var(--muted);margin:4px 0">② キャラをたてのスピード分だけ動かす</div>
+                <div class="sb sb-motion">y座標を <span class="ioval"><span class="sb sb-var" style="padding:2px 6px;font-size:11px">たてのスピード</span></span> ずつ変える</div>
+
+                <div class="block-gap"></div>
+                <div style="font-size:12px;color:var(--muted);margin:4px 0">③ 地面（y座標 -130）より下には行かない</div>
+                <div class="sb sb-control" style="border-radius:4px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;">
+                  <span>もし <span class="ioval"><span class="sb sb-operator" style="padding:2px 8px;font-size:11px">y座標 &lt; -130</span></span> なら</span>
+                  <div class="block-indent" style="display:flex;flex-direction:column;gap:4px;">
+                    <div class="sb sb-motion">y座標を <span class="ival">-130</span> にする</div>
+                    <div class="sb sb-var set">たてのスピード を <span class="ival">0</span> にする</div>
+                  </div>
+                </div>
+
+                <div class="block-gap"></div>
+                <div style="font-size:12px;color:var(--muted);margin:4px 0">④ スペースキーでジャンプ（じめんにいるときだけ）</div>
+                <div class="sb sb-control" style="border-radius:4px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;">
+                  <span>もし <span class="ioval"><span class="sb sb-operator" style="padding:2px 8px;font-size:11px"><span class="sb sb-sense" style="padding:2px 6px;font-size:11px">スペース▼キーが押された</span> かつ <span class="sb sb-operator" style="padding:2px 6px;font-size:11px">y座標 = -130</span></span></span> なら</span>
+                  <div class="block-indent">
+                    <div class="sb sb-var set">たてのスピード を <span class="ival">15</span> にする</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">4</span>
+          <div class="content">
+            <p>🚩 旗を押して、スペースキーでジャンプしてみよう！</p>
+            <p class="note">キャラがじめん（-130）で止まって、スペースで飛ぶようになればOK！</p>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+
+    <div class="challenge">
+      <h4>🌟 できたらチャレンジ！</h4>
+      <ul>
+        <li><code style="background:#333;padding:1px 6px;border-radius:4px">15</code> の数字を変えるとジャンプの高さが変わる。自分の好きな高さにしよう</li>
+        <li><code style="background:#333;padding:1px 6px;border-radius:4px">-1</code> を変えると重力が変わる。月みたいなふわふわジャンプにしてみよう</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== ステップ4 ===== -->
+<section class="step-card" id="step4">
+  <div class="step-header">
+    <span class="step-num">ステップ 4</span>
+    <span class="step-title">じめんとブロックを作ろう</span>
+    <span class="step-badge">6〜7回目</span>
+  </div>
+  <div class="step-body">
+
+    <div class="goal-box">
+      <span class="goal-icon">🎯</span>
+      <div class="goal-text">
+        <h3>今日のゴール</h3>
+        <p>はいけいにマイクラっぽいブロックのじめんをかいて、キャラがじめんの上に立てるようにしよう！</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <h3>てじゅん</h3>
+      <ol class="step-list">
+
+        <li>
+          <span class="num">1</span>
+          <div class="content">
+            <p>スプライトいちらんの下にある「<strong>はいけいをえらぶ</strong>」をクリック → 「<strong>かく</strong>」をえらぶ</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">2</span>
+          <div class="content">
+            <p>はいけいエディタでじめんをかく：</p>
+            <ul style="font-size:14px;padding-left:20px;margin-top:6px;line-height:2">
+              <li>長方形ツールでがめんの下に<span style="background:#5D8A3C;color:#fff;padding:1px 6px;border-radius:4px">緑</span>のおびをかく（草ブロック）</li>
+              <li>その下に<span style="background:#8B6340;color:#fff;padding:1px 6px;border-radius:4px">茶色</span>のおび（土ブロック）</li>
+              <li>さらに下に<span style="background:#7A7A7A;color:#fff;padding:1px 6px;border-radius:4px">グレー</span>（石ブロック）</li>
+            </ul>
+            <p class="note">ブロックぽく見せるために、たてよこの線をほそく黒でひくとリアルになる！</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">3</span>
+          <div class="content">
+            <p>キャラのプログラムにもどって、じめんにあたったかどうかを「色にふれたら」にかえる：</p>
+            <div class="scratch-blocks">
+              <div class="block-label">「ずっと」の中のじめんはんていをかえる</div>
+              <div class="block-stack">
+                <div class="sb sb-control" style="border-radius:4px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;">
+                  <span>もし
+                    <span class="ioval">
+                      <span class="sb sb-sense" style="padding:2px 8px;font-size:11px">
+                        <span style="display:inline-block;width:14px;height:14px;background:#5D8A3C;border-radius:3px;vertical-align:middle;margin-right:4px;"></span>
+                        色にふれた
+                      </span>
+                    </span>
+                    なら
+                  </span>
+                  <div class="block-indent" style="display:flex;flex-direction:column;gap:4px;">
+                    <div class="sb sb-var set">たてのスピード を <span class="ival">0</span> にする</div>
+                    <div style="font-size:12px;color:var(--muted)">（キャラがめりこまないよう少しy座標を上げる）</div>
+                    <div class="sb sb-motion">y座標を <span class="ival">2</span> ずつ変える</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="note">「色にふれた」ブロックのいろは、さっきかいた草のいろと同じにしてね。ブロックをクリックしてはいけいのいろをスポイトでひろうとOK！</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">4</span>
+          <div class="content">
+            <p>🚩 旗をおして、キャラがじめんの上に立ってジャンプできるかたしかめよう！</p>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+
+    <div class="challenge">
+      <h4>🌟 できたらチャレンジ！</h4>
+      <ul>
+        <li>はいけいにだんさ（たかひく）や山をつくって、ジャンプしないとこえられないちけいにしよう</li>
+        <li>はいけいにそら・太陽・木もかいてみよう</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== ステップ5 ===== -->
+<section class="step-card" id="step5">
+  <div class="step-header">
+    <span class="step-num">ステップ 5</span>
+    <span class="step-title">ブロックを壊そう！</span>
+    <span class="step-badge">8〜9回目</span>
+  </div>
+  <div class="step-body">
+
+    <div class="goal-box">
+      <span class="goal-icon">🎯</span>
+      <div class="goal-text">
+        <h3>今日のゴール</h3>
+        <p>クリックしたらブロックが消える！マイクラっぽい「ほりだし」のうごきを作ろう！</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <h3>てじゅん</h3>
+      <ol class="step-list">
+
+        <li>
+          <span class="num">1</span>
+          <div class="content">
+            <p>あたらしいスプライト「ブロック」を<strong>かく</strong>で作る：</p>
+            <ul style="font-size:14px;padding-left:20px;margin-top:6px;line-height:2">
+              <li>正方形に<span style="background:#8B6340;color:#fff;padding:1px 6px;border-radius:4px">茶色</span>でぬりつぶす</li>
+              <li>そとわくをくらい茶色でかく</li>
+              <li>大きさをブロックらしいサイズにかえる（40×40くらい）</li>
+            </ul>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">2</span>
+          <div class="content">
+            <p>ブロックスプライトのプログラムを作る：</p>
+            <div class="scratch-blocks">
+              <div class="block-stack">
+                <div class="sb sb-event" style="border-radius:20px 20px 4px 4px">このスプライトが押されたとき</div>
+                <div class="sb sb-looks">隠す</div>
+              </div>
+            </div>
+            <p class="note">これだけ！クリックしたら消えるよ。</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">3</span>
+          <div class="content">
+            <p>ブロックをすきなばしょに何こもおきたいときは「<strong>コピー</strong>」でふやせるよ</p>
+            <p class="note">スプライトを右クリック → 「コピー」をえらぶと同じプログラムのコピーが作れる</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">4</span>
+          <div class="content">
+            <p>壊したときに音が出るともっとリアル！</p>
+            <div class="scratch-blocks">
+              <div class="block-stack">
+                <div class="sb sb-event" style="border-radius:20px 20px 4px 4px">このスプライトが押されたとき</div>
+                <div class="sb sb-looks" style="background:#CF63CF">「Pop▼」の音を鳴らす</div>
+                <div class="sb sb-looks">隠す</div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+
+    <div class="challenge">
+      <h4>🌟 できたらチャレンジ！</h4>
+      <ul>
+        <li>ブロックのしゅるいをふやそう（木ブロック・石ブロック…）</li>
+        <li>こわしたとき、こわした数をカウントするへんすう「スコア」を +1 しよう（ステップ6につながるよ！）</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== ステップ6 ===== -->
+<section class="step-card" id="step6">
+  <div class="step-header">
+    <span class="step-num">ステップ 6</span>
+    <span class="step-title">スコアをひょうじしよう</span>
+    <span class="step-badge">10回目</span>
+  </div>
+  <div class="step-body">
+
+    <div class="goal-box">
+      <span class="goal-icon">🎯</span>
+      <div class="goal-text">
+        <h3>今日のゴール</h3>
+        <p>こわしたブロックの数ががめんにひょうじされるようにしよう。ぜんぶこわしたらクリア！</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <h3>てじゅん</h3>
+      <ol class="step-list">
+
+        <li>
+          <span class="num">1</span>
+          <div class="content">
+            <p>「へんすう」カテゴリで <code style="background:#333;padding:2px 6px;border-radius:4px">スコア</code> へんすうをつくる（「すべてのスプライト用」をえらぶ）</p>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">2</span>
+          <div class="content">
+            <p>キャラのプログラムの「旗がおされたとき」のあとに、はじめに0にするブロックをつける：</p>
+            <div class="scratch-blocks">
+              <div class="block-stack">
+                <div class="sb sb-event" style="border-radius:20px 20px 4px 4px">🏁 旗が押されたとき</div>
+                <div class="sb sb-var set">スコア を <span class="ival">0</span> にする</div>
+                <div class="sb sb-var set">たてのスピード を <span class="ival">0</span> にする</div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">3</span>
+          <div class="content">
+            <p>ブロックスプライトの「このスプライトがおされたとき」につける：</p>
+            <div class="scratch-blocks">
+              <div class="block-stack">
+                <div class="sb sb-event" style="border-radius:20px 20px 4px 4px">このスプライトが押されたとき</div>
+                <div class="sb sb-var set">スコア を <span class="ival">1</span> ずつ変える</div>
+                <div class="sb sb-looks" style="background:#CF63CF">「Pop▼」の音を鳴らす</div>
+                <div class="sb sb-looks">隠す</div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">4</span>
+          <div class="content">
+            <p>ぜんぶのブロックをこわしたらクリアメッセージをひょうじ！キャラのプログラムの「ずっと」の中につける：</p>
+            <div class="scratch-blocks">
+              <div class="block-stack">
+                <div class="sb sb-control" style="border-radius:4px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;">
+                  <span>もし <span class="ioval"><span class="sb sb-operator" style="padding:2px 8px;font-size:11px">スコア = 5</span></span> なら</span>
+                  <div class="block-indent">
+                    <div class="sb sb-looks">「ゲームクリア！」と <span class="ival">2</span> 秒言う</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="note">「5」の部分はブロックの総数に合わせてね</p>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+
+    <div class="challenge">
+      <h4>🌟 できたらチャレンジ！</h4>
+      <ul>
+        <li>タイマーをついかして、何びょうでクリアできるかきそえるようにしよう</li>
+        <li>スコアによってキャラがちがうことをいうようにしよう</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== ステップ7 ===== -->
+<section class="step-card" id="step7">
+  <div class="step-header">
+    <span class="step-num">ステップ 7</span>
+    <span class="step-title">ゲームをかんせいさせよう！🎉</span>
+    <span class="step-badge">11〜12回目</span>
+  </div>
+  <div class="step-body">
+
+    <div class="goal-box">
+      <span class="goal-icon">🏆</span>
+      <div class="goal-text">
+        <h3>今日のゴール</h3>
+        <p>タイトルがめんを作って、自分だけのオリジナルさくひんとしてかんせいさせよう！</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <h3>てじゅん</h3>
+      <ol class="step-list">
+
+        <li>
+          <span class="num">1</span>
+          <div class="content">
+            <p>はいけいを2まい作る：「タイトルがめん」と「ゲームがめん」</p>
+            <ul style="font-size:14px;padding-left:20px;margin-top:6px;line-height:2">
+              <li>タイトルがめん：ゲームのなまえと「スペースキーでスタート」と書く</li>
+              <li>ゲームがめん：今まで作ったじめんとそらのはいけい</li>
+            </ul>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">2</span>
+          <div class="content">
+            <p>タイトルからゲームにきりかえるプログラム（はいけいスプライトにつける）：</p>
+            <div class="scratch-blocks">
+              <div class="block-stack">
+                <div class="sb sb-event" style="border-radius:20px 20px 4px 4px">🏁 旗が押されたとき</div>
+                <div class="sb sb-looks" style="background:#9966FF">はいけいを <span class="ival">タイトルがめん▼</span> にする</div>
+                <div class="block-gap"></div>
+                <div class="sb sb-control" style="border-radius:4px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:4px;">
+                  <span>スペース▼キーがおされるまで待つ</span>
+                </div>
+                <div class="sb sb-looks" style="background:#9966FF">はいけいを <span class="ival">ゲームがめん▼</span> にする</div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">3</span>
+          <div class="content">
+            <p>さいごのしあげチェックリスト：</p>
+            <ul style="font-size:14px;padding-left:20px;line-height:2.2;margin-top:6px;">
+              <li>□ タイトルがめんが出る</li>
+              <li>□ スペースキーでゲームが始まる</li>
+              <li>□ キャラが左右にうごく</li>
+              <li>□ ジャンプができる</li>
+              <li>□ じめんで止まる</li>
+              <li>□ ブロックをクリックしたら消える</li>
+              <li>□ スコアがふえる</li>
+              <li>□ ぜんぶこわしたらクリアメッセージが出る</li>
+            </ul>
+          </div>
+        </li>
+
+        <li>
+          <span class="num">4</span>
+          <div class="content">
+            <p>Scratchの「みんなにみせる」ボタンをおして、世界にこうかいしよう！リンクを家族におくれるよ 🎉</p>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+
+    <div class="challenge">
+      <h4>🌟 さらに進化させよう！</h4>
+      <ul>
+        <li>てきキャラをついかして、ふれたらゲームオーバーにする</li>
+        <li>コインをおいてスコアがふえるようにする</li>
+        <li>ステージを2面、3面とふやす</li>
+        <li>BGMをついかする</li>
+        <li>友達にリンクをおくって遊んでもらう！</li>
+      </ul>
+    </div>
+
+    <div style="background:rgba(76,175,80,0.15);border:2px solid var(--green);border-radius:12px;padding:20px;margin-top:24px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:8px">🎮</div>
+      <p style="font-size:18px;font-weight:bold;color:var(--green)">おめでとう！</p>
+      <p style="font-size:14px;margin-top:6px;color:var(--muted)">
+        ここまで来たら、あなたはもうゲームクリエイター。<br>
+        次は自分でゼロからオリジナルゲームをかんがえよう！
+      </p>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<script>
+// ナビのアクティブ状態をスクロールに合わせて更新
+const sections = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('nav a');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => a.classList.remove('active'));
+      const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
